@@ -3,8 +3,11 @@
   const stage = document.getElementById('stage');
   const css = document.getElementById('screen-css');
   const cache = {};
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  let theme = dark ? 'Dark' : '';
+  // Appearance: the phone's setting unless Light or Dark was picked in Settings.
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const choice = () => FOMO.store.get('theme', 'system') || 'system';
+  const resolve = () => (choice() === 'dark' || (choice() === 'system' && system.matches) ? 'Dark' : '');
+  let theme = resolve();
   let current = null;
 
   class DCLogic {
@@ -119,13 +122,20 @@
   stage.addEventListener('click', (e) => {
     const link = e.target.closest('a[href]');
     if (!link) return;
+    const pick = (decodeURIComponent(location.hash.slice(2)) === 'Settings') && link.textContent.trim().toLowerCase();
+    if (['light', 'dark', 'system'].includes(pick)) {
+      e.preventDefault();
+      FOMO.store.set('theme', pick);
+      theme = resolve();
+      show();
+      return;
+    }
     const m = link.getAttribute('href').match(/^([A-Za-z]+)\.dc\.html$/);
     if (!m) return;
     e.preventDefault();
     if (FOMO.intercept(link, m[1].replace(/Dark$/, ''))) return;
     const here = decodeURIComponent(location.hash.slice(2)) || 'Welcome';
     const next = m[1].replace(/Dark$/, '');
-    if (next === here) { theme = m[1].endsWith('Dark') ? 'Dark' : ''; show(); return; }
     go(next);
   });
 
@@ -137,6 +147,7 @@
     stage.style.top = (innerHeight - 844 * s) / 2 + 'px';
   }
   addEventListener('resize', fit);
+  system.addEventListener('change', () => { if (choice() === 'system') { theme = resolve(); show(); } });
   addEventListener('hashchange', show);
   fit();
   show();

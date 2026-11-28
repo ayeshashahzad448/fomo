@@ -324,6 +324,16 @@
         }
       }, true);
     }
+    if (name === 'Settings') {
+      // Highlight the appearance that is actually selected.
+      const picked = store.get('theme', 'system') || 'system';
+      const night = ctx.theme === 'Dark';
+      $$(host, 'a').filter((a) => ['Light', 'Dark', 'System'].includes(a.textContent.trim())).forEach((a) => {
+        const on = a.textContent.trim().toLowerCase() === picked;
+        a.style.background = on ? (night ? '#6C63B5' : '#3B3764') : 'transparent';
+        a.style.color = on ? '#fff' : (night ? '#F1F0F7' : '#26233F');
+      });
+    }
     if (name === 'AddEvent') {
       cover = null;
       $$(host, 'input, textarea').forEach((field) => {
