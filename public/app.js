@@ -150,7 +150,43 @@ const FOMO = (() => {
     else setText(people.lastElementChild, `${e.going} going (sample)`);
     if (!e.image) row.remove();
     const going = $$(sheet, 'a[href]').find((a) => a.textContent.includes('going'));
-    going?.addEventListener('click', () => store.set('going', [...new Set([...store.get('going', []), e.id])]));
+    going?.addEventListener('click', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      store.set('going', [...new Set([...store.get('going', []), e.id])]);
+      confirmGoing(root, ctx, e);
+    });
+    root.appendChild(sheet);
+  }
+  // Confirmation after "I'm going". It never claims a booking: registration happens with the organiser.
+  function confirmGoing(root, ctx, e) {
+    closeSheets(root);
+    const night = ctx.theme === 'Dark';
+    const ink = night ? '#F1F0F7' : '#26233F', muted = night ? '#A5A3B5' : '#55526B', link = night ? '#A59DE8' : '#3B3764';
+    const el = (tag, css, text) => { const n = document.createElement(tag); n.style.cssText = css; if (text) n.textContent = text; return n; };
+    const sheet = el('div', `position:absolute;left:10px;right:10px;top:84px;bottom:10px;z-index:9;box-sizing:border-box;border-radius:32px;padding:28px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;overflow:auto;background:${night ? '#1B1B1F' : '#fff'};color:${ink};box-shadow:0 -6px 30px rgba(38,35,63,.22);font-family:'DM Sans',sans-serif`);
+    sheet.className = 'fm-sheet flip';
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'You are going');
+    const tick = el('div', 'width:84px;height:84px;flex:none;border-radius:50%;background:#DFE3B0;color:#1F1D36;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700', '✓');
+    const title = el('h1', 'margin:6px 0 0;font:700 28px Urbanist,sans-serif', 'You’re going!');
+    const card = el('div', `align-self:stretch;border-radius:22px;padding:16px;background:${night ? '#26262C' : '#F6F6FA'}`);
+    card.append(el('div', 'font:700 19px Urbanist,sans-serif', e.title), el('div', `margin-top:4px;font-size:14px;color:${muted}`, `${when(e)} · ${e.area}`));
+    const note = el('p', `margin:0;font-size:14px;line-height:21px;color:${muted}`,
+      e.sample ? 'This is a sample event, so no place is booked.' : 'One more step: register on the event page to secure your place.');
+    const actions = el('div', 'margin-top:auto;align-self:stretch;display:flex;flex-direction:column;gap:10px');
+    const primary = 'height:52px;flex:none;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;';
+    const solid = primary + `background:${night ? '#6C63B5' : '#3B3764'};color:#fff`;
+    const outline = primary + `box-sizing:border-box;border:1px solid ${night ? '#3A3A43' : '#C9C7D6'};color:${ink}`;
+    const anchor = (css, text, href) => { const a = el('a', css, text); a.href = href; return a; };
+    if (!e.sample) {
+      const register = anchor(solid, 'Register on the event page', e.url);
+      register.target = '_blank'; register.rel = 'noopener noreferrer';
+      actions.append(register);
+    }
+    actions.append(anchor(e.sample ? solid : outline, 'View calendar', 'Calendar.dc.html'));
+    const back = el('button', `height:40px;border:0;background:transparent;cursor:pointer;color:${link};font:600 15px 'DM Sans',sans-serif`, 'Back to map');
+    back.type = 'button'; back.onclick = () => closeSheets(root);
+    actions.append(back);
+    sheet.append(tick, title, card, note, actions);
     root.appendChild(sheet);
   }
   const closeSheets = (root) => $$(root, '.fm-sheet').forEach((s) => s.remove());
