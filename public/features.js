@@ -1,5 +1,5 @@
 // Demo behaviour on top of the design screens: choices, unread dots, calendar chat,
-// adding your own event, new-badge pop, album images and the album grid.
+// adding your own event, new badges, album images and the album grid.
 (() => {
   const { store } = FOMO;
   const $ = (r, s) => r.querySelector(s);
@@ -60,27 +60,77 @@
     });
   }
 
-  // ---------- new badge ----------
-  function badgePop(host, title, text) {
+  // ---------- badges ----------
+  const WHY = {
+    Bronze: 'You went to your first event.',
+    Silver: 'You went to 5 events.',
+    Regular: 'You went to events 3 weeks running.',
+    'First walk-in': 'You checked in with your group for the first time.',
+    'Walk-ins': 'You walked in with a group 3 times.',
+    'Photo cards': 'You made a photo card to remember an event.',
+    Gold: 'Go to 3 more events to unlock this.',
+    Platinum: 'Go to 18 more events to unlock this.',
+    'New people': 'Meet new people at events to unlock this.',
+  };
+  const fresh = () => store.get('newBadges', []);
+
+  // A badge is only "new" the first time it is earned.
+  function earn(name) {
+    const had = store.get('badges', []) || [];
+    if (had.includes(name)) return;
+    store.set('badges', [...had, name]);
+    store.set('newBadges', [...(fresh() || []), name]);
+  }
+
+  function badgeDetail(host, tile, name) {
+    const night = /Dark/.test(host.dataset.theme || '');
+    const locked = /to go|progress/i.test(tile.getAttribute('aria-label'));
     const veil = make('div', 'position:absolute;inset:0;z-index:40;background:rgba(20,18,40,.55);display:flex;align-items:center;justify-content:center');
-    veil.setAttribute('role', 'dialog'); veil.setAttribute('aria-label', 'New badge');
-    const card = make('div', "position:relative;width:290px;border-radius:32px;padding:30px 22px 20px;background:#fff;color:#26233F;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:'DM Sans',sans-serif");
-    const medal = make('div', 'width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3C4,#E9B949);border:7px solid #FBE7A6;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:56px;color:#fff', '★');
-    const close = make('button', "margin-top:10px;width:100%;height:50px;border:0;border-radius:99px;background:#3B3764;color:#fff;font:600 16px 'DM Sans',sans-serif;cursor:pointer", 'Yay!');
+    veil.setAttribute('role', 'dialog'); veil.setAttribute('aria-label', name + ' badge');
+    const card = make('div', `width:290px;border-radius:32px;padding:30px 22px 20px;background:${night ? '#1B1B1F' : '#fff'};color:${night ? '#F1F0F7' : '#26233F'};text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:'DM Sans',sans-serif`);
+    const art = tile.querySelector('svg').cloneNode(true);
+    art.setAttribute('width', '130'); art.setAttribute('height', '130');
+    const date = tile.getAttribute('aria-label').split(', ')[1];
+    const close = make('button', `margin-top:10px;width:100%;height:50px;border:0;border-radius:99px;background:${night ? '#6C63B5' : '#3B3764'};color:#fff;font:600 16px 'DM Sans',sans-serif;cursor:pointer`, 'Close');
     close.type = 'button'; close.onclick = () => veil.remove();
-    card.append(medal, make('div', 'margin-top:8px;font:600 13px "DM Sans",sans-serif;color:#6C63B5', 'NEW BADGE'),
-      make('div', 'font:700 26px Urbanist,sans-serif', title), make('div', 'font-size:14px;color:#55526B', text), close);
+    veil.onclick = (ev) => { if (ev.target === veil) veil.remove(); };
+    card.append(art, make('div', 'font:700 26px Urbanist,sans-serif', name),
+      make('div', 'font:600 13px "DM Sans",sans-serif;color:#8B83D0', locked ? 'Not yet unlocked' : `Earned ${date}`),
+      make('div', 'font-size:15px;line-height:22px', WHY[name] || ''), close);
     veil.appendChild(card);
     (host.firstElementChild || host).appendChild(veil);
-    if (!card.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    card.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
-    medal.animate([{ transform: 'scale(0) rotate(-200deg)' }, { transform: 'scale(1.25) rotate(15deg)', offset: 0.7 }, { transform: 'scale(1) rotate(0)' }], { duration: 800, delay: 150, fill: 'backwards', easing: 'ease-out' });
-    for (let i = 0; i < 22; i++) {
-      const bit = make('span', `position:absolute;left:141px;top:84px;width:9px;height:9px;border-radius:${i % 2 ? '50%' : '2px'};background:${['#DE9C89', '#A9B866', '#6C63B5', '#CAD8EF'][i % 4]}`);
-      card.appendChild(bit);
-      const angle = (i / 22) * Math.PI * 2, far = 100 + (i % 3) * 35;
-      bit.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(angle) * far}px,${Math.sin(angle) * far + 40}px) rotate(300deg)`, opacity: 0 }], { duration: 1100, delay: 350, fill: 'both', easing: 'ease-out' }).onfinish = () => bit.remove();
+    if (card.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      card.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
     }
+  }
+
+  function badges(host) {
+    $$(host, '[role="img"][aria-label*=" badge, "]').forEach((tile) => {
+      const name = tile.getAttribute('aria-label').split(' badge, ')[0];
+      tile.setAttribute('role', 'button'); tile.tabIndex = 0;
+      tile.style.cursor = 'pointer'; tile.style.position = 'relative';
+      let shake = null, tag = null;
+      if ((fresh() || []).includes(name)) {
+        const today = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date());
+        tile.setAttribute('aria-label', `${name} badge, ${today}`);
+        if (tile.lastElementChild) tile.lastElementChild.textContent = today.toLowerCase();
+        tag = make('span', "position:absolute;top:-4px;right:2px;border-radius:99px;padding:2px 7px;background:#DE9C89;color:#1F1D36;font:700 10px 'DM Sans',sans-serif", 'NEW');
+        tile.appendChild(tag);
+        if (tile.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          shake = tile.animate([
+            { transform: 'rotate(0) scale(1)' }, { transform: 'rotate(-11deg) scale(1.08)', offset: 0.08 },
+            { transform: 'rotate(10deg) scale(1.08)', offset: 0.18 }, { transform: 'rotate(-8deg) scale(1.06)', offset: 0.28 },
+            { transform: 'rotate(6deg) scale(1.04)', offset: 0.38 }, { transform: 'rotate(0) scale(1)', offset: 0.48 },
+            { transform: 'rotate(0) scale(1)' },
+          ], { duration: 1500, iterations: Infinity });
+        }
+      }
+      tile.addEventListener('click', () => {
+        shake?.cancel(); tag?.remove();
+        store.set('newBadges', (fresh() || []).filter((n) => n !== name));
+        badgeDetail(host, tile, name);
+      });
+    });
   }
 
   // ---------- albums ----------
@@ -213,7 +263,7 @@
 
   FOMO.mount = (name, host, ctx) => {
     // A fresh sign-up starts the demo again: nothing chosen, everything unread.
-    if (name === 'Welcome') ['readNotif', 'readChats', 'badges', 'interests', 'uni', 'albumPick'].forEach((k) => store.set(k, null));
+    if (name === 'Welcome') ['readNotif', 'readChats', 'badges', 'newBadges', 'interests', 'uni', 'albumPick'].forEach((k) => store.set(k, null));
     if (name === 'Notifications') store.set('readNotif', true);
     if (name === 'ChatThread') markChat('Design After Hours · 3');
     base.mount(name, host, ctx);
@@ -242,15 +292,11 @@
     }
     if (name === 'ChatThread') {
       host.addEventListener('click', (ev) => {
-        if (ev.target.closest('button')?.textContent.trim() === 'I’m here') {
-          setTimeout(() => badgePop(host, 'First walk-in', 'You turned up. That’s the hard part.'), 150);
-        }
+        if (ev.target.closest('button')?.textContent.trim() === 'I’m here') earn('First walk-in');
       }, true);
     }
-    if (name === 'Saved' && !(store.get('badges', null) || []).includes('photo')) {
-      store.set('badges', ['photo']);
-      setTimeout(() => { if (host.isConnected) badgePop(host, 'Photo cards', 'You made your first memory card.'); }, 600);
-    }
+    if (name === 'Saved') earn('Photo cards');
+    if (name === 'Badges') { host.dataset.theme = ctx.theme; badges(host); }
     if (name === 'Calendar' || name === 'CalendarMonth') {
       // The whole card for a group you are already in opens its chat.
       host.addEventListener('click', (ev) => {
