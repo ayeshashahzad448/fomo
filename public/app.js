@@ -356,7 +356,7 @@ const FOMO = (() => {
       if (t.children.length) return;
       const v = t.textContent.trim();
       if (v === 'SHOREDITCH') t.textContent = card.area.toUpperCase().slice(0, 12);
-      if (v === '28 NOV') t.textContent = shortDay(d).toUpperCase();
+      if (/^\d{1,2} NOV$/.test(v)) t.textContent = shortDay(d).toUpperCase();
     });
     if (name === 'Card') {
       const note = $(host, 'h1 ~ p');

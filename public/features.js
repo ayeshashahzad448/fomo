@@ -138,17 +138,33 @@
   const offset = Math.floor(Math.random() * POOL.length);
   const poolImage = (i) => POOL[(i + offset) % POOL.length];
 
+  // Cards you saved on 28 November 2026 belong in that day's album.
+  const londonDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(iso));
+  const todaysCards = () => (store.get('cards', []) || []).filter((c) => londonDay(c.date) === '2026-11-28');
+
+  function showMine(tile, card, count) {
+    const img = tile.children[1]?.querySelector('img');
+    if (img && img.getAttribute('src') !== card.photo) img.src = card.photo;
+    tile.dataset.mine = 'yes';
+    const label = tile.firstElementChild?.children[1];
+    if (label && count) label.textContent = `${count} photo${count === 1 ? '' : 's'}`;
+  }
+
   function albums(host, ctx) {
     const s = ctx.logic.state;
     const grid = s.level !== 'm';
     $$(host, '.deal').forEach((tile, i) => {
       const middle = tile.children[1];
-      if (middle && middle.firstElementChild?.dataset.fm !== 'cover') {
+      if (middle && (middle.firstElementChild?.dataset.fm !== 'cover' || tile.dataset.mine)) {
         const img = fullImage(poolImage(i + (s.level === 'm' ? 1 : s.level === 'd' ? 2 : 0)));
         img.alt = 'Event photo'; img.dataset.fm = 'cover';
         middle.replaceChildren(img);
       }
       tile.dataset.i = i;
+      delete tile.dataset.mine;
+      const today = todaysCards();
+      const isToday = (s.level === 'y' && i === 2) || (s.y === 2 && ((s.level === 'm' && i === 3) || (s.level === 'd' && s.m === 3 && i === 3)));
+      if (today.length && isToday) showMine(tile, today[0], s.level === 'd' ? today.length : 0);
       if (!grid) return;
       Object.assign(tile.style, { left: `${18 + (i % 2) * 182}px`, top: `${196 + Math.floor(i / 2) * 226}px`, width: '172px', height: '214px', right: 'auto', bottom: 'auto', padding: '4px 10px 6px', borderRadius: '24px', boxShadow: '0 8px 18px rgba(38,35,63,.16)' });
       const foot = tile.lastElementChild;
@@ -330,7 +346,7 @@
         if (!tile || level === 'm') return;
         ev.preventDefault(); ev.stopPropagation();
         if (level === 'y') ctx.logic.setState({ y: Number(tile.dataset.i), level: 'm' });
-        else { store.set('albumPick', tile.querySelector('img')?.getAttribute('src')); FOMO.go('Card'); }
+        else { store.set('albumPick', tile.dataset.mine ? null : tile.querySelector('img')?.getAttribute('src')); FOMO.go('Card'); }
       }, true);
     }
   };
