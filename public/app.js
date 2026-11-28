@@ -88,6 +88,25 @@ const FOMO = (() => {
     return L.divIcon({ className: 'fm-pin', html: wrap.outerHTML, iconSize: [88, 80], iconAnchor: [44, 60] });
   }
 
+  // A little hop and wiggle on the tapped sticker, then open.
+  let poking = false;
+  function poke(marker, done) {
+    const art = marker?.querySelector('svg');
+    if (!art?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+    if (poking) return;
+    poking = true;
+    art.style.transformOrigin = '50% 100%';
+    art.animate([
+      { transform: 'translateY(0) scale(1)' },
+      { transform: 'translateY(3px) scale(1.12, .86)', offset: .15 },
+      { transform: 'translateY(-22px) scale(.95, 1.1) rotate(-7deg)', offset: .45 },
+      { transform: 'translateY(0) scale(1.14, .88) rotate(5deg)', offset: .72 },
+      { transform: 'translateY(-5px) scale(1) rotate(-2deg)', offset: .86 },
+      { transform: 'translateY(0) scale(1)' },
+    ], { duration: 460, easing: 'ease-out' });
+    setTimeout(() => { poking = false; done(); }, 400);
+  }
+
   // Pull one block (photo card or details sheet) out of the screen template.
   function block(ctx, name) {
     const node = $$(ctx.data.tpl.content, 'sc-if').find((n) => n.getAttribute('value') === `{{ ${name} }}`);
@@ -96,9 +115,11 @@ const FOMO = (() => {
     return out.firstElementChild;
   }
 
-  function photoCard(root, ctx, e) {
+  function photoCard(root, ctx, e, origin) {
     closeSheets(root);
     const card = block(ctx, 'card0');
+    // The card grows out of the tapped sticker.
+    if (origin) card.style.transformOrigin = `${origin.x}px ${origin.y}px`;
     card.classList.add('fm-sheet');
     const open = $(card, 'button[aria-label^="Open"]');
     open.setAttribute('aria-label', 'Open ' + e.title);
@@ -215,7 +236,12 @@ const FOMO = (() => {
     mapRefresh = () => {
       pins.clearLayers();
       events.forEach((e, i) => L.marker([e.lat, e.lng], { icon: pinIcon(template, e, i), title: e.title })
-        .on('click', () => { select(e.id); photoCard(screen, ctx, e); }).addTo(pins));
+        .on('click', (ev) => {
+        select(e.id);
+        closeSheets(screen);
+        const at = map.latLngToContainerPoint(ev.target.getLatLng());
+        poke(ev.target.getElement(), () => { if (leaflet === map) photoCard(screen, ctx, e, { x: at.x - 16, y: at.y - 300 }); });
+      }).addTo(pins));
       setText(badge, live ? `${events.length} live events` : 'Sample events');
     };
     const map = leaflet;
