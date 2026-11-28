@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FOMO camera (dark)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=Caveat:wght@600;700&amp;family=Urbanist:wght@600;700&amp;display=swap">
+<style>body{background:#111113;margin:0}a{color:#A59DE8;text-decoration:none}a:hover{color:#C9C4F5}@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}@keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:no-preference){.pin{animation:pop .5s ease-out backwards}.pin:hover{transform:scale(1.1)}.card{animation:pop .4s ease-out backwards}.sheet{animation:rise .35s ease-out backwards}}header>span:first-child,header button,nav,label,label+div>button{background:rgba(44,44,52,.62)!important;border:1px solid rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.1),0 8px 28px rgba(20,18,40,.22)!important}label+div>button:first-child{background:rgba(108,99,181,.72)!important}nav>button[aria-label=Camera]{background:linear-gradient(160deg,rgba(140,130,215,.92),rgba(59,55,100,.88))!important;border:1px solid rgba(255,255,255,.65)!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 8px 20px rgba(38,35,63,.35)!important}.card>div:nth-child(2),.card>a,.sheet{background:rgba(30,30,36,.9)!important;border:1px solid rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);}</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:linear-gradient(170deg,#111113,#1B1A24);color:#F1F0F7;font-family:'DM Sans',sans-serif"><div style="position:absolute;left:16px;right:16px;top:16px;display:flex;justify-content:space-between;align-items:center"><span style="background:#1B1B1F;border-radius:99px;padding:6px 14px;display:block"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 204 78" width="84" height="32" style="display:block" role="img" aria-label="fomo"><g fill="none" stroke="#F1F0F7" stroke-width="11"><path d="M18 77.5V30Q18 15 36 16M8 38H34"></path><circle cx="60" cy="55" r="17"></circle><path d="M92 77.5V50C92 34 116 34 116 50V77.5M116 50C116 34 140 34 140 50V77.5"></path><circle cx="173" cy="55" r="17"></circle></g><circle cx="104" cy="22" r="7.5" fill="#DE9C89"></circle><circle cx="128" cy="22" r="7.5" fill="#A9B866"></circle></svg></span><a href="NavBDark.dc.html" aria-label="Close camera" style="width:44px;height:44px;border-radius:99px;border:1px solid #1B1B1F;background:rgba(36,36,42,0.8);box-shadow:0 8px 22px rgba(38,35,63,.16);color:#F1F0F7;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></div>
+<div style="position:absolute;left:0;right:0;top:76px;display:flex;justify-content:center"><button onClick="{{ note }}" type="button" style="height:44px;padding:0 18px;border-radius:99px;border:1px solid #1B1B1F;background:rgba(36,36,42,0.8);box-shadow:0 8px 22px rgba(38,35,63,.16);color:#F1F0F7;display:flex;align-items:center;gap:8px;font:600 14px 'DM Sans',sans-serif"><span style="width:10px;height:10px;border-radius:50%;background:#DE9C89;color:#26233F"></span>Design After Hours<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+<div style="position:absolute;left:14px;right:14px;top:136px;height:480px;border-radius:36px;overflow:hidden;border:4px solid #1B1B1F;box-shadow:0 20px 40px rgba(38,35,63,.22)"><img src="images/capture.jpg" alt="Event photo" draggable="false" style="width:100%;height:480px;object-fit:cover;display:block;flex:none;border-radius:0"><span style="position:absolute;left:50%;margin-left:-62px;top:14px;width:124px;height:32px;border-radius:99px;background:rgba(36,36,42,0.92);color:#F1F0F7;display:flex;align-items:center;justify-content:center;gap:7px;font:600 12px 'DM Sans',sans-serif"><span style="width:8px;height:8px;border-radius:50%;background:#C0392B"></span>At the event</span></div>
+<div style="position:absolute;left:34px;right:34px;top:644px;display:flex;justify-content:space-between;align-items:center"><button onClick="{{ note }}" type="button" aria-label="Flash" style="width:56px;height:56px;border-radius:99px;border:1px solid #1B1B1F;background:rgba(36,36,42,0.8);box-shadow:0 8px 22px rgba(38,35,63,.16);color:#F1F0F7;display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg></button><a href="CaptureDark.dc.html" aria-label="Take photo" style="position:relative;width:88px;height:88px;border-radius:50%;background:#fff;border:6px solid #3B3764;box-sizing:border-box;box-shadow:0 10px 24px rgba(38,35,63,.3);color:#26233F"></a><button onClick="{{ note }}" type="button" aria-label="Flip camera" style="width:56px;height:56px;border-radius:99px;border:1px solid #1B1B1F;background:rgba(36,36,42,0.8);box-shadow:0 8px 22px rgba(38,35,63,.16);color:#F1F0F7;display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5"></path></svg></button></div>
+<div style="position:absolute;left:0;right:0;top:756px;display:flex;justify-content:center;gap:10px"><a href="CaptureDark.dc.html" style="height:44px;padding:0 18px;border-radius:99px;border:1px solid #1B1B1F;background:rgba(36,36,42,0.8);box-shadow:0 8px 22px rgba(38,35,63,.16);color:#F1F0F7;font:600 14px 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;box-sizing:border-box">Upload</a><a href="CardsDark.dc.html" style="height:44px;padding:0 18px;border-radius:99px;border:1px solid #1B1B1F;background:rgba(36,36,42,0.8);box-shadow:0 8px 22px rgba(38,35,63,.16);color:#F1F0F7;display:flex;align-items:center;font-weight:600;font-size:14px">My cards</a></div><sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;left:40px;right:40px;bottom:116px;z-index:30;background:#26233F;color:#fff;border-radius:99px;padding:12px 16px;text-align:center;font:600 13px 'DM Sans',sans-serif">{{ toast }}</div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = {"on": {}, "toast": ""}; }
+note() { this.setState({toast:'Not part of this prototype'}); clearTimeout(this.timer); this.timer = setTimeout(() => this.setState({toast:''}), 1600); }
+renderVals() {
+const s = this.state;
+const out = { toast: s.toast, toastOn: !!s.toast, note: () => this.note() };
+const groups = {};
+Object.keys(s.on).forEach((k) => {
+  out[k + 'on'] = s.on[k]; out[k + 'off'] = !s.on[k];
+  out[k + 't'] = () => { const on = Object.assign({}, this.state.on);
+    if (k in groups) { Object.keys(groups).forEach((j) => { if (groups[j] === groups[k]) on[j] = false; }); on[k] = true; }
+    else on[k] = !on[k];
+    this.setState({on}); };
+});
+return out;
+}
+}
+</script>
+</body>
+</html>
