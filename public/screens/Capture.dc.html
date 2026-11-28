@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FOMO save card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=Caveat:wght@600;700&amp;family=Urbanist:wght@600;700&amp;display=swap">
+<style>body{margin:0}a{color:#A59DE8;text-decoration:none}a:hover{color:#C9C4F5}@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}@keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:no-preference){.pin{animation:pop .5s ease-out backwards}.pin:hover{transform:scale(1.1)}.card{animation:pop .4s ease-out backwards}.sheet{animation:rise .35s ease-out backwards}}header>span:first-child,header button,nav,label,label+div>button{background:rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.85)!important;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.95),0 8px 28px rgba(20,18,40,.22)!important}label+div>button:first-child{background:rgba(108,99,181,.72)!important}nav>button[aria-label=Camera]{background:linear-gradient(160deg,rgba(140,130,215,.92),rgba(59,55,100,.88))!important;border:1px solid rgba(255,255,255,.65)!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 8px 20px rgba(38,35,63,.35)!important}.card>div:nth-child(2),.card>a,.sheet{background:rgba(255,255,255,.84)!important;border:1px solid rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);}label{background:transparent!important;border-width:0 0 2px 0!important;border-style:dashed!important;border-color:#C9C7D6!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}@media (prefers-reduced-motion:no-preference){.develop{animation:develop 1.6s ease-out backwards}.drop{animation:rise .5s ease-out backwards}}@keyframes develop{from{filter:brightness(2.4) saturate(0)}to{filter:none}}</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:linear-gradient(170deg,#F6F6FA,#E9EAF6);color:#26233F;font-family:'DM Sans',sans-serif"><div style="position:absolute;left:16px;right:16px;top:16px;display:flex;justify-content:space-between;align-items:center"><span style="background:#FFFFFF;border-radius:99px;padding:6px 14px;display:block"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 204 78" width="84" height="32" style="display:block" role="img" aria-label="fomo"><g fill="none" stroke="#3B3764" stroke-width="11"><path d="M18 77.5V30Q18 15 36 16M8 38H34"></path><circle cx="60" cy="55" r="17"></circle><path d="M92 77.5V50C92 34 116 34 116 50V77.5M116 50C116 34 140 34 140 50V77.5"></path><circle cx="173" cy="55" r="17"></circle></g><circle cx="104" cy="22" r="7.5" fill="#DE9C89"></circle><circle cx="128" cy="22" r="7.5" fill="#A9B866"></circle></svg></span><a href="Camera.dc.html" aria-label="Retake photo" style="width:44px;height:44px;border-radius:99px;border:1px solid #fff;background:rgba(255,255,255,.7);box-shadow:0 8px 22px rgba(38,35,63,.16);color:#26233F;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></div>
+<div class="drop" style="position:absolute;left:28px;right:28px;top:100px;background:#FFFEFB;border-radius:10px;padding:14px;box-shadow:0 22px 42px rgba(38,35,63,.25);transform:rotate(-2deg)"><span style="position:absolute;top:-10px;left:50%;margin-left:-55px;width:110px;height:20px;background:rgba(223,227,176,.95);transform:rotate(-3deg)"></span><div class="develop" style="position:relative"><img src="images/capture.jpg" alt="Event photo" draggable="false" style="width:100%;height:330px;object-fit:cover;display:block;flex:none;border-radius:6px"><svg width="86" height="86" viewBox="0 0 80 80" aria-hidden="true" style="position:absolute;right:8px;bottom:8px;transform:rotate(-12deg)"><circle cx="40" cy="40" r="37" fill="rgba(255,255,255,.92)" stroke="#3B3764" stroke-width="2.5"></circle><circle cx="40" cy="40" r="31" fill="none" stroke="#3B3764" stroke-dasharray="3 3"></circle><g fill="#3B3764" text-anchor="middle" font-family="Urbanist,sans-serif" font-weight="700"><text x="40" y="29" font-size="8">SHOREDITCH</text><text x="40" y="47" font-size="15">28 NOV</text><text x="40" y="60" font-size="8">I WAS THERE</text></g></svg></div>
+<div style="font-family: Caveat,cursive; font-weight: 700; font-size: 28px; margin-top: 10px">Design After Hours</div><div style="font-size:12px;color:#55526B">28 Nov · Shoreditch</div>
+<label style="display:block;margin-top:8px;border-bottom:2px dashed #C9C7D6"><span style="position:absolute;width:1px;height:1px;overflow:hidden">Add a note</span><input placeholder="write a little note..." style="width:100%;height:44px;border:0;outline:0;background:transparent;color:#3B3764;font-family:Caveat,cursive;font-size:24px"></label></div>
+<div style="position:absolute;left:28px;right:28px;top:668px;display:flex;flex-direction:column;gap:10px"><a href="Saved.dc.html" style="height:52px;border-radius:99px;background:#3B3764;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600">Save to my cards</a><a href="Camera.dc.html" style="height:48px;border-radius:99px;border:1px solid #fff;background:rgba(255,255,255,.7);box-shadow:0 8px 22px rgba(38,35,63,.16);color:#26233F;display:flex;align-items:center;justify-content:center;font-weight:600">Retake</a></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = {"on": {}, "toast": ""}; }
+note() { this.setState({toast:'Not part of this prototype'}); clearTimeout(this.timer); this.timer = setTimeout(() => this.setState({toast:''}), 1600); }
+renderVals() {
+const s = this.state;
+const out = { toast: s.toast, toastOn: !!s.toast, note: () => this.note() };
+const groups = {};
+Object.keys(s.on).forEach((k) => {
+  out[k + 'on'] = s.on[k]; out[k + 'off'] = !s.on[k];
+  out[k + 't'] = () => { const on = Object.assign({}, this.state.on);
+    if (k in groups) { Object.keys(groups).forEach((j) => { if (groups[j] === groups[k]) on[j] = false; }); on[k] = true; }
+    else on[k] = !on[k];
+    this.setState({on}); };
+});
+return out;
+}
+}
+</script>
+</body>
+</html>

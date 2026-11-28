@@ -1,0 +1,264 @@
+{
+ "note": "Invented sample events for the demo. Not real listings.",
+ "types": [
+  "Hackathons",
+  "Talks",
+  "Seminars",
+  "Workshops",
+  "Networking",
+  "Meetups",
+  "Conferences",
+  "Socials"
+ ],
+ "events": [
+  {
+   "id": "e01",
+   "title": "Design After Hours",
+   "type": "Meetups",
+   "tags": [
+    "Design",
+    "Community"
+   ],
+   "day": "2026-11-28",
+   "time": "18:30",
+   "area": "Shoreditch",
+   "km": 2.1,
+   "going": 12,
+   "price": "Free",
+   "host": "Sample Design Club",
+   "tagline": "Show your work, meet your people",
+   "about": "A relaxed evening for designers to share work in progress and meet people over drinks.",
+   "lat": 51.5246,
+   "lng": -0.0786,
+   "image": "crowd-hall.jpg"
+  },
+  {
+   "id": "e02",
+   "title": "Student Build Hackathon",
+   "type": "Hackathons",
+   "tags": [
+    "Tech",
+    "Student"
+   ],
+   "day": "2026-11-28",
+   "time": "10:00",
+   "area": "Whitechapel",
+   "km": 3.4,
+   "going": 60,
+   "price": "Free",
+   "host": "Sample Student Builders",
+   "tagline": "Make something in a day",
+   "about": "Form a team on the day and build a small project together. Beginners welcome.",
+   "lat": 51.5171,
+   "lng": -0.06,
+   "image": "crowd-hall.jpg"
+  },
+  {
+   "id": "e03",
+   "title": "Founders Brunch",
+   "type": "Networking",
+   "tags": [
+    "Startups"
+   ],
+   "day": "2026-11-29",
+   "time": "11:00",
+   "area": "King’s Cross",
+   "km": 3.0,
+   "going": 18,
+   "price": "Free",
+   "host": "Sample Founders Network",
+   "tagline": "Stories over breakfast",
+   "about": "Two short talks from early founders, then brunch together.",
+   "lat": 51.532,
+   "lng": -0.1233,
+   "image": "ballroom.jpg"
+  },
+  {
+   "id": "e04",
+   "title": "Sunday Chai Social",
+   "type": "Socials",
+   "tags": [
+    "Community"
+   ],
+   "day": "2026-11-29",
+   "time": "16:00",
+   "area": "Soho",
+   "km": 1.4,
+   "going": 9,
+   "price": "Free",
+   "host": "Sample Chai Circle",
+   "tagline": "Easy chat, new faces",
+   "about": "A small, calm get-together. Come on your own.",
+   "lat": 51.5136,
+   "lng": -0.1318,
+   "image": "ballroom.jpg"
+  },
+  {
+   "id": "e05",
+   "title": "AI Builders Night",
+   "type": "Meetups",
+   "tags": [
+    "AI",
+    "Tech"
+   ],
+   "day": "2026-12-01",
+   "time": "18:00",
+   "area": "Old Street",
+   "km": 2.8,
+   "going": 40,
+   "price": "Free",
+   "host": "Sample AI Builders",
+   "tagline": "Demos and honest questions",
+   "about": "Short demos followed by open conversation.",
+   "lat": 51.5256,
+   "lng": -0.0876,
+   "image": "crowd-hall.jpg"
+  },
+  {
+   "id": "e06",
+   "title": "Designing for Trust",
+   "type": "Talks",
+   "tags": [
+    "Design",
+    "Product"
+   ],
+   "day": "2026-12-02",
+   "time": "18:30",
+   "area": "Holborn",
+   "km": 1.9,
+   "going": 55,
+   "price": "Free",
+   "host": "Sample Design Talks",
+   "tagline": "An evening talk and Q&A",
+   "about": "One speaker, one hour, and time for questions.",
+   "lat": 51.5174,
+   "lng": -0.12,
+   "image": "crowd-hall.jpg"
+  },
+  {
+   "id": "e07",
+   "title": "Product Design Meetup",
+   "type": "Meetups",
+   "tags": [
+    "Design",
+    "Product"
+   ],
+   "day": "2026-12-03",
+   "time": "18:00",
+   "area": "Farringdon",
+   "km": 2.3,
+   "going": 34,
+   "price": "£5",
+   "host": "Sample Product Group",
+   "tagline": "Swap notes with designers",
+   "about": "Lightning talks and portfolio chat.",
+   "lat": 51.5203,
+   "lng": -0.1053,
+   "image": "ballroom.jpg"
+  },
+  {
+   "id": "e08",
+   "title": "Portfolio Workshop",
+   "type": "Workshops",
+   "tags": [
+    "Design",
+    "Early career"
+   ],
+   "day": "2026-12-04",
+   "time": "13:00",
+   "area": "London Bridge",
+   "km": 2.6,
+   "going": 16,
+   "price": "£10",
+   "host": "Sample Careers Studio",
+   "tagline": "Fix one case study",
+   "about": "Bring one project and leave with a clearer story.",
+   "lat": 51.5055,
+   "lng": -0.0865,
+   "image": "ballroom.jpg"
+  },
+  {
+   "id": "e09",
+   "title": "Climate Tech Seminar",
+   "type": "Seminars",
+   "tags": [
+    "Climate",
+    "Tech"
+   ],
+   "day": "2026-12-07",
+   "time": "17:00",
+   "area": "South Kensington",
+   "km": 4.2,
+   "going": 48,
+   "price": "Free",
+   "host": "Sample Climate Forum",
+   "tagline": "Where the jobs are",
+   "about": "A short seminar on routes into climate technology.",
+   "lat": 51.4941,
+   "lng": -0.174,
+   "image": "crowd-hall.jpg"
+  },
+  {
+   "id": "e10",
+   "title": "Early Career Networking",
+   "type": "Networking",
+   "tags": [
+    "Early career"
+   ],
+   "day": "2026-12-08",
+   "time": "18:00",
+   "area": "Bank",
+   "km": 2.2,
+   "going": 70,
+   "price": "Free",
+   "host": "Sample Grad Network",
+   "tagline": "Meet people hiring juniors",
+   "about": "Hosted tables so nobody stands alone.",
+   "lat": 51.5134,
+   "lng": -0.089,
+   "image": "crowd-hall.jpg"
+  },
+  {
+   "id": "e11",
+   "title": "Women in Product Conference",
+   "type": "Conferences",
+   "tags": [
+    "Product",
+    "Women in tech"
+   ],
+   "day": "2026-12-10",
+   "time": "09:30",
+   "area": "Westminster",
+   "km": 3.6,
+   "going": 220,
+   "price": "£25",
+   "host": "Sample Product Society",
+   "tagline": "A day of talks",
+   "about": "Talks, small groups and a mentor corner.",
+   "lat": 51.4995,
+   "lng": -0.1248,
+   "image": "ballroom.jpg"
+  },
+  {
+   "id": "e12",
+   "title": "Open Studio Evening",
+   "type": "Socials",
+   "tags": [
+    "Art",
+    "Community"
+   ],
+   "day": "2026-12-11",
+   "time": "19:00",
+   "area": "Camden",
+   "km": 4.5,
+   "going": 22,
+   "price": "Free",
+   "host": "Sample Art House",
+   "tagline": "See work in progress",
+   "about": "Walk around studios and chat with makers.",
+   "lat": 51.539,
+   "lng": -0.1426,
+   "image": "crowd-hall.jpg"
+  }
+ ]
+}
