@@ -1,3 +1,7 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
+[[headers]]
+  for = "/screens/*"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"

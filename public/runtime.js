@@ -68,7 +68,7 @@
 
   async function load(name) {
     if (!cache[name]) {
-      const res = await fetch('screens/' + name + '.dc.html');
+      const res = await fetch('screens/' + name + '.dc.txt');
       if (!res.ok) throw new Error('missing screen ' + name);
       const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
       const helmet = doc.querySelector('helmet');
