@@ -23,7 +23,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-constructor(p) { super(p); this.state = {"on": {"k0": false, "k1": false, "k2": true, "k3": false, "k4": false, "k5": false, "k6": false}, "toast": ""}; }
+constructor(p) { super(p); this.state = {"on": {"k0": false, "k1": false, "k2": false, "k3": false, "k4": false, "k5": false, "k6": false}, "toast": ""}; }
 note() { this.setState({toast:'Not part of this prototype'}); clearTimeout(this.timer); this.timer = setTimeout(() => this.setState({toast:''}), 1600); }
 renderVals() {
 const s = this.state;

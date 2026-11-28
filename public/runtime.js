@@ -105,11 +105,11 @@
         const scope = logic.renderVals();
         data.tpl.content.childNodes.forEach((k) => build(k, scope, frag));
         morph(host, frag);
-        FOMO.patch(screen, host, { data, theme, base });
+        FOMO.patch(screen, host, { data, theme, base, logic });
       },
     };
     current.render();
-    FOMO.mount(screen, host, { data, theme, base, build });
+    FOMO.mount(screen, host, { data, theme, base, build, logic });
     document.body.style.background = theme ? '#111113' : '#F6F6FA';
   }
 

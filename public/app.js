@@ -13,11 +13,15 @@ const FOMO = (() => {
   let live = events.length > 0;
   let selected = null;
   let mapRefresh = null;
+  let samples = [];
+  const mine = () => store.get('mine', []);
+  const all = () => [...mine(), ...events];
 
   const dayLabel = (d) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(d);
   const timeLabel = (d) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }).format(d);
   const shortDay = (d) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(d);
   const when = (e) => {
+    if (e.whenText) return e.whenText;
     if (!e.start) return 'Date on listing';
     const d = new Date(e.start);
     const day = dayLabel(d) === dayLabel(new Date()) ? 'Today' : dayLabel(d);
@@ -35,7 +39,8 @@ const FOMO = (() => {
   }
 
   const ready = (async () => {
-    if (!live) events = await loadSample().catch(() => []);
+    samples = await loadSample().catch(() => []);
+    if (!live) events = samples;
     fetch('/.netlify/functions/events').then((r) => (r.ok ? r.json() : null)).then((j) => {
       if (!j?.events?.length) return;
       events = j.events; live = true; store.set('live', { events });
@@ -43,16 +48,16 @@ const FOMO = (() => {
     }).catch(() => {});
   })();
 
-  const eventById = (id) => events.find((e) => e.id === id);
-  const currentEvent = () => eventById(selected) || eventById(store.get('selected', '')) || events[0] ||
+  const eventById = (id) => all().find((e) => e.id === id) || samples.find((e) => e.id === id);
+  const currentEvent = () => eventById(selected) || eventById(store.get('selected', '')) || all()[0] ||
     { id: 'none', title: 'London meetup', area: 'London', start: new Date().toISOString() };
   const select = (id) => { selected = id; store.set('selected', id); };
 
   function searchList() {
-    return events.map((e) => ({
+    return all().map((e) => ({
       id: e.id, title: e.title, type: e.type, when: `${when(e)} · ${e.area}`,
       tag: e.tags?.[0] || 'London',
-      meta: e.sample ? `${e.going} going · ${e.price} · Sample data` : `${e.price || 'See listing'} · Live listing`,
+      meta: e.mine ? 'Added by you' : e.sample ? `${e.going} going · ${e.price} · Sample data` : `${e.price || 'See listing'} · Live listing`,
       img: samplePhoto(e),
     }));
   }
@@ -88,6 +93,25 @@ const FOMO = (() => {
     return L.divIcon({ className: 'fm-pin', html: wrap.outerHTML, iconSize: [88, 80], iconAnchor: [44, 60] });
   }
 
+  // A little hop and wiggle on the tapped sticker, then open.
+  let poking = false;
+  function poke(marker, done) {
+    const art = marker?.querySelector('svg');
+    if (!art?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+    if (poking) return;
+    poking = true;
+    art.style.transformOrigin = '50% 100%';
+    art.animate([
+      { transform: 'translateY(0) scale(1)' },
+      { transform: 'translateY(3px) scale(1.12, .86)', offset: .15 },
+      { transform: 'translateY(-22px) scale(.95, 1.1) rotate(-7deg)', offset: .45 },
+      { transform: 'translateY(0) scale(1.14, .88) rotate(5deg)', offset: .72 },
+      { transform: 'translateY(-5px) scale(1) rotate(-2deg)', offset: .86 },
+      { transform: 'translateY(0) scale(1)' },
+    ], { duration: 460, easing: 'ease-out' });
+    setTimeout(() => { poking = false; done(); }, 400);
+  }
+
   // Pull one block (photo card or details sheet) out of the screen template.
   function block(ctx, name) {
     const node = $$(ctx.data.tpl.content, 'sc-if').find((n) => n.getAttribute('value') === `{{ ${name} }}`);
@@ -96,9 +120,11 @@ const FOMO = (() => {
     return out.firstElementChild;
   }
 
-  function photoCard(root, ctx, e) {
+  function photoCard(root, ctx, e, origin) {
     closeSheets(root);
     const card = block(ctx, 'card0');
+    // The card grows out of the tapped sticker.
+    if (origin) card.style.transformOrigin = `${origin.x}px ${origin.y}px`;
     card.classList.add('fm-sheet');
     const open = $(card, 'button[aria-label^="Open"]');
     open.setAttribute('aria-label', 'Open ' + e.title);
@@ -109,7 +135,7 @@ const FOMO = (() => {
     setText($(open, 'b + span'), e.tagline || e.host || e.area);
     const body = open.nextElementSibling;
     setText(body.children[0], `${when(e)} · ${e.area}`);
-    setText(body.children[1], e.sample ? `Sample event · ${e.going} going` : 'Live listing · found with Parallel');
+    setText(body.children[1], e.mine ? 'Added by you' : e.sample ? `Sample event · ${e.going} going` : 'Live listing · found with Parallel');
     const chip = [...card.firstElementChild.children].find((c) => c.tagName === 'SPAN');
     setText(chip, e.tags?.[0] || e.type);
     $(card, 'button[aria-label="Close preview"]').onclick = () => closeSheets(root);
@@ -126,7 +152,8 @@ const FOMO = (() => {
     setText(h, e.title);
     const meta = h.nextElementSibling;
     meta.replaceChildren(`${when(e)} · ${e.area}`, document.createElement('br'));
-    if (e.sample) meta.append(`Hosted by ${e.host} · Source: sample data`);
+    if (e.mine) meta.append('Added by you');
+    else if (e.sample) meta.append(`Hosted by ${e.host} · Source: sample data`);
     else {
       const a = document.createElement('a');
       a.href = e.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -146,11 +173,47 @@ const FOMO = (() => {
     photo.src = samplePhoto(e); photo.onerror = () => row.remove();
     row.replaceChildren(photo);
     const people = row.nextElementSibling;
-    if (!e.sample) people.remove();
+    if (!e.sample || e.mine) people.remove();
     else setText(people.lastElementChild, `${e.going} going (sample)`);
     if (!e.image) row.remove();
     const going = $$(sheet, 'a[href]').find((a) => a.textContent.includes('going'));
-    going?.addEventListener('click', () => store.set('going', [...new Set([...store.get('going', []), e.id])]));
+    going?.addEventListener('click', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      store.set('going', [...new Set([...store.get('going', []), e.id])]);
+      confirmGoing(root, ctx, e);
+    });
+    root.appendChild(sheet);
+  }
+  // Confirmation after "I'm going". It never claims a booking: registration happens with the organiser.
+  function confirmGoing(root, ctx, e) {
+    closeSheets(root);
+    const night = ctx.theme === 'Dark';
+    const ink = night ? '#F1F0F7' : '#26233F', muted = night ? '#A5A3B5' : '#55526B', link = night ? '#A59DE8' : '#3B3764';
+    const el = (tag, css, text) => { const n = document.createElement(tag); n.style.cssText = css; if (text) n.textContent = text; return n; };
+    const sheet = el('div', `position:absolute;left:10px;right:10px;top:84px;bottom:10px;z-index:9;box-sizing:border-box;border-radius:32px;padding:28px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;overflow:auto;background:${night ? '#1B1B1F' : '#fff'};color:${ink};box-shadow:0 -6px 30px rgba(38,35,63,.22);font-family:'DM Sans',sans-serif`);
+    sheet.className = 'fm-sheet flip';
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'You are going');
+    const tick = el('div', 'width:84px;height:84px;flex:none;border-radius:50%;background:#DFE3B0;color:#1F1D36;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700', '✓');
+    const title = el('h1', 'margin:6px 0 0;font:700 28px Urbanist,sans-serif', 'You’re going!');
+    const card = el('div', `align-self:stretch;border-radius:22px;padding:16px;background:${night ? '#26262C' : '#F6F6FA'}`);
+    card.append(el('div', 'font:700 19px Urbanist,sans-serif', e.title), el('div', `margin-top:4px;font-size:14px;color:${muted}`, `${when(e)} · ${e.area}`));
+    const note = el('p', `margin:0;font-size:14px;line-height:21px;color:${muted}`,
+      e.mine ? 'This is your own event.' : e.sample ? 'This is a sample event, so no place is booked.' : 'One more step: register on the event page to secure your place.');
+    const actions = el('div', 'margin-top:auto;align-self:stretch;display:flex;flex-direction:column;gap:10px');
+    const primary = 'height:52px;flex:none;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;';
+    const solid = primary + `background:${night ? '#6C63B5' : '#3B3764'};color:#fff`;
+    const outline = primary + `box-sizing:border-box;border:1px solid ${night ? '#3A3A43' : '#C9C7D6'};color:${ink}`;
+    const anchor = (css, text, href) => { const a = el('a', css, text); a.href = href; return a; };
+    if (!e.sample && !e.mine) {
+      const register = anchor(solid, 'Register on the event page', e.url);
+      register.target = '_blank'; register.rel = 'noopener noreferrer';
+      actions.append(register);
+    }
+    actions.append(anchor(e.sample || e.mine ? solid : outline, 'View calendar', 'Calendar.dc.html'));
+    const back = el('button', `height:40px;border:0;background:transparent;cursor:pointer;color:${link};font:600 15px 'DM Sans',sans-serif`, 'Back to map');
+    back.type = 'button'; back.onclick = () => closeSheets(root);
+    actions.append(back);
+    sheet.append(tick, title, card, note, actions);
     root.appendChild(sheet);
   }
   const closeSheets = (root) => $$(root, '.fm-sheet').forEach((s) => s.remove());
@@ -178,8 +241,13 @@ const FOMO = (() => {
     leaflet.on('moveend', () => store.set('view', { c: [leaflet.getCenter().lat, leaflet.getCenter().lng], z: leaflet.getZoom() }));
     mapRefresh = () => {
       pins.clearLayers();
-      events.forEach((e, i) => L.marker([e.lat, e.lng], { icon: pinIcon(template, e, i), title: e.title })
-        .on('click', () => { select(e.id); photoCard(screen, ctx, e); }).addTo(pins));
+      all().forEach((e, i) => L.marker([e.lat, e.lng], { icon: pinIcon(template, e, i), title: e.title })
+        .on('click', (ev) => {
+        select(e.id);
+        closeSheets(screen);
+        const at = map.latLngToContainerPoint(ev.target.getLatLng());
+        poke(ev.target.getElement(), () => { if (leaflet === map) photoCard(screen, ctx, e, { x: at.x - 16, y: at.y - 300 }); });
+      }).addTo(pins));
       setText(badge, live ? `${events.length} live events` : 'Sample events');
     };
     const map = leaflet;
@@ -257,8 +325,9 @@ const FOMO = (() => {
       label();
       chip.addEventListener('click', (ev) => {
         ev.stopImmediatePropagation();
-        const i = events.findIndex((e) => e.id === currentEvent().id);
-        select(events[(i + 1) % events.length].id); label();
+        const list = all();
+        const i = list.findIndex((e) => e.id === currentEvent().id);
+        select(list[(i + 1) % list.length].id); label();
       }, true);
       chip._on = {};
     });
@@ -287,7 +356,7 @@ const FOMO = (() => {
       if (t.children.length) return;
       const v = t.textContent.trim();
       if (v === 'SHOREDITCH') t.textContent = card.area.toUpperCase().slice(0, 12);
-      if (v === '28 NOV') t.textContent = shortDay(d).toUpperCase();
+      if (/^\d{1,2} NOV$/.test(v)) t.textContent = shortDay(d).toUpperCase();
     });
     if (name === 'Card') {
       const note = $(host, 'h1 ~ p');
@@ -350,7 +419,7 @@ const FOMO = (() => {
   }
 
   return {
-    ready, searchList,
+    store, mine, toast, ready, searchList,
     alias: (name) => (name === 'Preview' || name === 'Details' ? 'NavB' : name),
     leave() { stopCamera(); mapRefresh = null; leaflet?.remove(); leaflet = null; },
 
@@ -417,8 +486,8 @@ const FOMO = (() => {
         return false;
       }
       if (target === 'Details') {
-        const title = link.querySelector('span span')?.textContent;
-        const e = events.find((x) => x.title === title) || currentEvent();
+        const title = link.querySelector('span span')?.textContent || link.textContent.trim();
+        const e = [...all(), ...samples].find((x) => x.title === title) || currentEvent();
         select(e.id); store.set('open', e.id);
         FOMO.go('NavB');
         return true;
