@@ -169,8 +169,10 @@ const FOMO = (() => {
     screen.appendChild(badge);
     const view = store.get('view', { c: [51.515, -0.105], z: 13 });
     leaflet = L.map(box, { zoomControl: false }).setView(view.c, view.z);
-    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${ctx.theme ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 19,
+    // OpenStreetMap tiles need no key; CSS softens them (and darkens them in dark mode).
+    box.classList.toggle('fm-dark', ctx.theme === 'Dark');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors', maxZoom: 19,
     }).addTo(leaflet);
     const pins = L.layerGroup().addTo(leaflet);
     leaflet.on('moveend', () => store.set('view', { c: [leaflet.getCenter().lat, leaflet.getCenter().lng], z: leaflet.getZoom() }));
